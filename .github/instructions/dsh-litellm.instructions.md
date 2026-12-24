@@ -26,6 +26,9 @@ Si no responde:
 
 ## 2. Delegación Acotada con DeepSeek Harness
 
+- **Aplicación en chats nuevos:** esta regla se activa al abrir cualquier chat sobre `RoutApp-Integracion`. Verifica LiteLLM antes de delegar; no asumas que el proxy ya está activo.
+- **Modelo de ejecución:** Copilot actúa como orquestador, mientras las tareas separables de lectura amplia, edición repetitiva, revisión de código o pruebas pasan por subagentes locales ejecutados con DeepSeek Harness + LiteLLM.
+- **No mezclar ni duplicar:** no ejecutes la misma auditoría simultáneamente con Copilot y otro subagente. Asigna una única responsabilidad por subagente y conserva la integración final en Copilot.
 - **Prohibición estricta:** bajo ninguna circunstancia uses tokens del agente principal directamente para editar o inspeccionar en exceso cuando la tarea pueda delegarse a **DeepSeek Harness + LiteLLM** (`DSH_HOME=./.dsh`) o a subagentes ligeros (`flash_lite`).
 - Mantén cada tarea enfocada y con lecturas acotadas (<150 líneas) para respetar los límites de cuota.
 - **Protocolo obligatorio ante HTTP `429`, cuota agotada o `404`/`503`:**

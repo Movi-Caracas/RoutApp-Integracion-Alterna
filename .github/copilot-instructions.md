@@ -45,6 +45,10 @@ El entorno del repositorio corre en **Windows PowerShell 5.1**:
 
 - **Copilot (Agent Mode)** actúa como orquestador principal: diagnóstico, diseño, uso de servidores MCP (`context7`, `supabase`, `railway`, `sonarqube`, `playwright`, `testsprite`), verificación y despliegues.
 - Para **ahorrar tokens/cuota de Copilot** en ediciones acotadas o repetitivas, delega cambios a **DeepSeek Harness** (`DSH_HOME=./.dsh`) conectado al proxy local **LiteLLM** (`http://127.0.0.1:4000`) usando `.\start-dsh.ps1` o el comando/prompt `/delegar-dsh`.
+- **Delegación global obligatoria:** en cada nuevo chat de este repositorio, primero verifica `http://127.0.0.1:4000/health/liveliness`. Si no responde, inicia LiteLLM con `.\start-dsh.ps1` o levanta únicamente el proxy con `litellm --config .sambanova-eval/litellm_config.yaml --port 4000`.
+- Usa subagentes locales por medio de **DeepSeek Harness** para tareas separables de inspección, revisión, corrección y pruebas. Copilot conserva el diagnóstico, el orden de ejecución, la integración final y la aprobación antes de cerrar.
+- Cada subagente recibe un objetivo acotado, archivos específicos, criterio de aceptación y límite de alcance; no debe modificar zonas protegidas ni escribir secretos.
+- Si un modelo responde `429`, `404` o `503`, reintenta una vez y luego usa la cascada definida en `.sambanova-eval/litellm_config.yaml`. Si todos fallan, detén el trabajo y solicita al usuario una nueva clave o confirmación antes de consumir modelos directos del agente principal.
 - Tras **cualquier** edición en JS/JSX/TS/TSX (propia o delegada), verifica que no existan variables indefinidas ni errores de compilación (`node --check`, `npx tsc --noEmit --allowJs --checkJs` cuando aplique, y `npm run build:app`).
 
 ---

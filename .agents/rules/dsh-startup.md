@@ -23,6 +23,14 @@ Antes de delegar tareas o ejecutar evaluaciones con **promptfoo**, verifica que 
      ```
      *(Nota: en Windows tarda ~30–35s en cargar los módulos de Python antes de responder en el puerto `4000`).*
 
+## Continuidad entre chats
+
+En cada chat nuevo sobre este repositorio:
+1. Usa LiteLLM como ruta preferida para subagentes locales.
+2. Mantén a Copilot como orquestador; delega lectura amplia, edición acotada, revisión y pruebas.
+3. Entrégales una tarea delimitada y una lista concreta de archivos, sin compartir valores de `.env`.
+4. Integra sus cambios una sola vez y valida con `git diff`, sintaxis, build y verify.
+
 ## Política Estricta de Cero Gasto Directo y Cascada ante Cuota
 
 1. **Prohibición absoluta de uso directo:** bajo ninguna circunstancia ejecutes ediciones de código, generaciones ni exploraciones extensas directamente con tokens del agente principal cuando puedan delegarse a **DeepSeek Harness + LiteLLM** o a subagentes ligeros (`flash_lite`).
