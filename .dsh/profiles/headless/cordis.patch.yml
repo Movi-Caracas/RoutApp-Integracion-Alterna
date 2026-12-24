@@ -11,27 +11,25 @@
           supportsStore: false
           supportsDeveloperRole: false
         models:
-          - id: openrouter-nemotron-550b
-          - id: gemini-flash
-          - id: gemini-flash-lite
-          - id: gemini-pro
-          - id: cerebras-llama-70b
-          - id: mistral-codestral
-          - id: mistral-small
-          - id: openrouter-gemma-31b
-          - id: github-gpt4o-mini
-          - id: github-deepseek-r1
-          - id: samba-instancia-1
-          - id: samba-instancia-2
-          - id: samba-instancia-3
+          - id: cerebras-gpt-oss-120b
+          - id: cerebras-qwen-27b
+          - id: deepseek-flash
+          - id: deepseek-v4-pro
           - id: deepseek-chat
           - id: deepseek-reasoner
+          - id: openrouter-nemotron-550b
+          - id: openrouter-gemma-31b
+          - id: gemini-flash-lite
+          - id: gemini-flash
+          - id: gemini-pro
       deepseek-direct:
         displayName: "DeepSeek API Directa"
         api: openai-completions
         baseURL: https://api.deepseek.com/v1
         apiKeyEnv: DEEPSEEK_API_KEY
         models:
+          - id: deepseek-flash
+          - id: deepseek-v4-pro
           - id: deepseek-chat
           - id: deepseek-reasoner
 
@@ -39,4 +37,4 @@
   name: "@deepseek-ai/dsh-agent-default-model"
   config:
     provider: "litellm-local"
-    model: "gemini-flash-lite"
+    model: "cerebras-gpt-oss-120b"

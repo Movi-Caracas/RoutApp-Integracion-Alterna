@@ -1,4 +1,4 @@
-﻿param(
+param(
     [string]$Profile = "web",
     [switch]$NoLiteLLM,
     [switch]$DumpConfig,
@@ -89,10 +89,10 @@ try {
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
     } else {
-        Write-Host "Usando 'npx -y @deepseek-ai/dsh'" -ForegroundColor Cyan
+        Write-Host "Usando 'npx -y @deepseek-ai/dsh@latest'" -ForegroundColor Cyan
         function Invoke-Dsh {
             param([string[]]$DshArgs)
-            & npx -y "@deepseek-ai/dsh" @DshArgs
+            & npx -y "@deepseek-ai/dsh@latest" @DshArgs
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
     }
