@@ -25,8 +25,17 @@ export function detectMobileCommand(text: string): { cmd: string; data?: unknown
     .trim();
   if (!t) return null;
 
-  if (/\b(horarios?|schedule|cuando pasa|donde viene|where is|onde vem|aforo)\b/.test(t)) {
+  const liveBusQuery =
+    /\b(horarios?|schedule|cuando pasa|aforo)\b/.test(t) ||
+    (/\b(donde viene|where is|onde vem|onde esta)\b/.test(t) &&
+      /\b(bus|autobus|unidad|onibus)\b/.test(t) &&
+      !/\b(parada|paradas|stop|stops|terminal|station|route|ruta|line|linea)\b/.test(t));
+  if (liveBusQuery) {
     return null;
+  }
+
+  if (/\b(llevame|leve me|leve-me|como llego|how do i get|como chego|ir a|go to|ruta a|route to|rota a|quiero ir|i want to go|quero ir|busca|buscar|encuentra|find|search|donde esta|donde queda|where is|where can i find|onde fica|onde esta|procurar|pesquisa)\b/.test(t)) {
+    return { cmd: "query", data: text };
   }
 
   if (/\b(billetera|carteira|wallet|saldo|balance|recargas?|recargar|recarregar|recharge|top up|nfc)\b/.test(t)) {
@@ -46,9 +55,6 @@ export function detectMobileCommand(text: string): { cmd: string; data?: unknown
   }
   if (/\b(tutorial|tour|guia|guide|como funciona|how it works)\b/.test(t)) {
     return { cmd: "openTour" };
-  }
-  if (/\b(llevame|leve me|leve-me|como llego|how do i get|como chego|ir a|go to|ruta a|route to|rota a|quiero ir|i want to go|quero ir)\b/.test(t)) {
-    return { cmd: "query", data: text };
   }
   if (/\b(rutas?|routes?|rotas?|mapa|map|planificar|plan|planejar)\b/.test(t)) {
     return { cmd: "openTab", data: "rutas" };

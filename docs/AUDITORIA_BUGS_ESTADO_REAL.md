@@ -3,6 +3,8 @@
 **Fecha de verificación:** 2026-12-04 · **Repositorio:** `RoutApp-Integracion` (`main` @ `51112fa`) · **Ambiente validado:** código fuente + endpoints vivos en `https://routapp-web-production.up.railway.app` (`/api/ai/health`, `/api/tts`).
 
 > **Conclusión ejecutiva:** Aunque el commit `f520643` aplicó parches sobre las áreas de `BUG-01`..`BUG-33`, la auditoría directa del código y de producción confirma **fallos reales vigentes**, siendo el más grave **Laura en Movilidad (`/sistema`)**, además de traducción real pendiente en `/sistema` y **9 puntos cumplidos solo de forma parcial**.
+>
+> **Vigencia:** Este informe es una fotografía histórica del 2026-12-04, no el estado actual. Para cambios y revalidación del 2026-12-26, usar [`EVALUACION_PENDIENTES_2026-12-23.md`](./EVALUACION_PENDIENTES_2026-12-23.md) y el estado de los objetivos activos en [`plan-unificacion/rework-producto-final/STATUS_REWORK.md`](./plan-unificacion/rework-producto-final/STATUS_REWORK.md). No ejecutar sus pasos P0/P1 como si las causas siguieran sin corregirse sin comprobar primero el código actual.
 
 ---
 

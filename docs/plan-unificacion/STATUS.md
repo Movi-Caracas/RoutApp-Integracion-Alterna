@@ -1,6 +1,8 @@
 # STATUS — Plan Maestro de Unificación RoutApp
 
 > Actualizar estado por fase: `PENDIENTE` → `EN_CURSO` → `ESPERANDO_PRUEBA_USUARIO` → `LISTO`.
+>
+> Esta tabla conserva el estado histórico de las cinco fases originales; no acredita por sí sola la aceptación de los objetivos nuevos ni el release. Para los criterios vigentes y sus gates de evidencia, consultar [`rework-producto-final/STATUS_REWORK.md`](./rework-producto-final/STATUS_REWORK.md).
 
 | Fase | Nombre | Brief | Modelo Externo (OpenCode) | Estado | Verificación | Notas |
 | :---: | :--- | :--- | :--- | :---: | :--- | :--- |

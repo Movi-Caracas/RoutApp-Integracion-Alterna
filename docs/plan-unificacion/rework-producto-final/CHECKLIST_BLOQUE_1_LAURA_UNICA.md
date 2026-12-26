@@ -12,6 +12,15 @@
 - [x] **1.3 Reemplazar `LauraMobileSheet` en `apps/routapp/src/modules/sistema/SistemaApp.jsx`:**
   - [x] Montada `LauraParadaExperience` en `VoiceSheet()` y `AiAuroraBlob` en `AssistantFab()`.
 
+## Criterios añadidos — Laura P0 en `/sistema`
+
+- [x] Las consultas de ubicación por voz usan `locateAndGuide` o rutas consolidadas; no quedan limitadas al grafo local pequeño.
+- [x] `openTab`, `openPay`, `openContratiempos`, `openTerminales` y `openTour` funcionan sin exigir `data` cuando la acción no lo necesita, y la búsqueda cierra el asistente al navegar.
+- [x] Las respuestas de voz/texto usan el idioma seleccionado; los chips frecuentes tienen respuestas deterministas y útiles.
+- [x] Los avisos del módulo Sistema pasan por el cliente compartido de voz de Laura, con fallback por idioma.
+- [ ] Confirmar en Chrome Android/tablet el flujo de permisos de micrófono, uso por voz y legibilidad responsive; la emulación de viewport no sustituye la comprobación en el dispositivo objetivo.
+- [ ] Comparar en navegador la experiencia y los estilos compartidos de Laura en `/parada` y `/sistema`, en tamaños objetivo.
+
 ## Verificación del Bloque 1
 - [x] `npm run build:app` en verde (`exit code 0`).
 - [x] `npm run verify` (`25/25 PASS`).

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -104,6 +104,11 @@ function escapeHtml(value: string): string {
   return String(value).replace(/[&<>"']/g, (c) => map[c]);
 }
 
+const CARTO_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>';
+const HOT_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>, <a href="https://www.hotosm.org/" target="_blank" rel="noopener noreferrer">Humanitarian OSM Team</a>';
+
 export function UnifiedCaracasMap(props: UnifiedCaracasMapProps): JSX.Element {
   const {
     surface = 'mobility',
@@ -133,12 +138,65 @@ export function UnifiedCaracasMap(props: UnifiedCaracasMapProps): JSX.Element {
 
   const elRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const tileRef = useRef<L.TileLayer | null>(null);
+  const tileFailureCountRef = useRef(0);
+  const tileFallbackActiveRef = useRef(false);
   const onPickRef = useRef(onPick);
   onPickRef.current = onPick;
   const centerRef = useRef(center);
   centerRef.current = center;
   const zoomRef = useRef(zoom);
   zoomRef.current = zoom;
+
+  const installBaseTiles = useCallback((nextTheme: 'light' | 'dark') => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (tileRef.current) {
+      map.removeLayer(tileRef.current);
+      tileRef.current = null;
+    }
+
+    map.attributionControl.removeAttribution(CARTO_ATTRIBUTION);
+    map.attributionControl.removeAttribution(HOT_ATTRIBUTION);
+    tileFailureCountRef.current = 0;
+    tileFallbackActiveRef.current = false;
+
+    const cartoUrl = nextTheme === 'dark'
+      ? 'https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png'
+      : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+
+    const primary = L.tileLayer(cartoUrl, {
+      maxZoom: 17,
+      maxNativeZoom: 19,
+      subdomains: 'abcd',
+    });
+
+    primary.on('tileerror', (event: any) => {
+      if (event?.tile) event.tile.style.display = 'none';
+      tileFailureCountRef.current += 1;
+      if (tileFailureCountRef.current < 4 || tileFallbackActiveRef.current) return;
+
+      tileFallbackActiveRef.current = true;
+      map.removeLayer(primary);
+      tileRef.current = null;
+      map.attributionControl.removeAttribution(CARTO_ATTRIBUTION);
+      map.attributionControl.addAttribution(HOT_ATTRIBUTION);
+
+      const fallback = L.tileLayer('https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+        maxZoom: 17,
+      });
+      fallback.on('tileerror', (fallbackEvent: any) => {
+        if (fallbackEvent?.tile) fallbackEvent.tile.style.display = 'none';
+      });
+      fallback.addTo(map);
+      tileRef.current = fallback;
+    });
+
+    primary.addTo(map);
+    tileRef.current = primary;
+    map.attributionControl.addAttribution(CARTO_ATTRIBUTION);
+  }, []);
 
   // Geometría base memoizada (carga diferida para /parada).
   const [geo, setGeo] = useState<DecodedGeo | null>(null);
@@ -213,12 +271,9 @@ export function UnifiedCaracasMap(props: UnifiedCaracasMapProps): JSX.Element {
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     map.attributionControl.setPrefix(false);
-    map.attributionControl.addAttribution(
-      '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (ODbL)'
-    );
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 17 }).addTo(map);
 
     mapRef.current = map;
+    installBaseTiles(theme);
 
     map.on('click', (e: L.LeafletMouseEvent) => {
       const cb = onPickRef.current;
@@ -236,7 +291,11 @@ export function UnifiedCaracasMap(props: UnifiedCaracasMapProps): JSX.Element {
       map.remove();
       mapRef.current = null;
     };
-  }, []);
+  }, [installBaseTiles]);
+
+  useEffect(() => {
+    installBaseTiles(theme);
+  }, [theme, installBaseTiles]);
 
   // --- Cambios de vista (sin recrear el mapa) ---
   useEffect(() => {

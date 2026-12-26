@@ -9,6 +9,48 @@
 .routapp-sistema .chip {display:inline-flex;align-items:center;gap:6px;border-radius:999px;font-weight:700;font-size:11.5px;padding:4px 10px;white-space:nowrap}
 .routapp-sistema .line-chip {display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:24px;padding:0 7px;border-radius:8px;font-weight:800;font-size:12px;color:#fff;letter-spacing:.01em}
 
+/* Resultado de rutas: contraste explícito para claro y oscuro */
+.routapp-sistema .trip-route-header {
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.routapp-sistema .trip-route-name,
+.routapp-sistema .trip-route-stop-name,
+.routapp-sistema .trip-route-metric-value,
+.routapp-sistema .trip-alt-route {
+  color: var(--ink);
+}
+.routapp-sistema .trip-route-operator,
+.routapp-sistema .trip-route-metric-meta,
+.routapp-sistema .trip-route-metric-label {
+  color: var(--muted);
+}
+.routapp-sistema .trip-route-metric,
+.routapp-sistema .trip-route-stops {
+  background: var(--card2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.routapp-sistema .trip-route-metric svg,
+.routapp-sistema .trip-route-header svg {
+  color: var(--brand);
+}
+.routapp-sistema .trip-alt-route {
+  background: var(--card);
+}
+.routapp-sistema .trip-route-stops .chip {
+  border: 1px solid currentColor;
+}
+@media (max-width: 480px) {
+  .routapp-sistema .trip-route-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .routapp-sistema .trip-route-metric {
+    min-width: 0;
+  }
+}
+
 /* Teléfono */
 .routapp-sistema .phone {position:relative;width:100%;max-width:400px;height:min(820px,calc(100dvh - 120px));min-height:620px;border-radius:46px;background:var(--bg);border:10px solid var(--bezel);box-shadow:0 34px 70px -30px var(--shadow);overflow:hidden;display:flex;flex-direction:column;margin-inline:auto}
 .routapp-sistema .phone .notch {position:absolute;top:8px;left:50%;transform:translateX(-50%);width:96px;height:24px;border-radius:14px;background:var(--bezel);z-index:40}

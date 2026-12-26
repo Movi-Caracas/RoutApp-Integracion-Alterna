@@ -14,6 +14,12 @@
   - [x] Corregir lectura de backend en `lauraClient.ts` (`data.respuesta || data.reply || ...`), tamaño de chips en `laura.css` (`0.85rem`, `min-height: 38px`) y añadir `<form className="laura-unified-form">` con entrada de texto y envío en `LauraParadaExperience.tsx`.
   - [x] Conectar tasa BCV real (`/api/dolar/oficial`) en `Header` de `SistemaApp.jsx`.
 
+## Criterios añadidos — contraste del resultado de rutas
+
+- [x] Corregir contraste de nombres/descripciones de ruta, métricas de abordaje/en ruta/destino, paradas, iconos y badges en la tarjeta de resultados, respetando tokens claros y oscuros.
+- [x] Mantener visibles y funcionales la ruta seleccionada, métricas, botón de solicitar unidad, paradas del tramo y rutas cercanas.
+- [ ] Verificar estas vistas en navegador en móvil Android/tablet y escritorio; conservar la distribución y legibilidad sin desbordamientos.
+
 ## Verificación del Bloque 2
 - [x] `npm run build:app` en verde (`exit code 0`, `2818 modules`, `14.54s`).
 - [x] `npm run verify` en verde (`25/25 pruebas aprobadas`).

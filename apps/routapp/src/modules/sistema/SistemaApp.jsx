@@ -2817,20 +2817,22 @@ export default function SistemaApp({authUser=null,onUnifiedLogout}={}){
     const p=parseTrip(q,here);
     if(p){
       if(p.o===p.d){setVoiceResult({q,err:`Ya estás en ${NODES[p.d].n}.`});setTab('rutas');return;}
-      const js=runPlan(p.o,p.d);const j=js[0];
-      setTab('rutas');
-      if(!j){setVoiceResult({q,o:p.o,d:p.d,err:'No encontré una combinación de líneas para ese viaje.'});return;}
-      const ep=effProfile(R.current.user);const say=planSpeech(j,busesRef.current,p.d,ep);
-      const warn=PRIO.includes(ep)?prefWarnText(prefAdvice(busesRef.current,j.rides[0].route,j.rides[0].from,j.rides[0].bus)):'';
-      setVoiceResult({q,o:p.o,d:p.d,j,say,warn});if(speakOn)speak((warn?'Atención prioritaria. '+warn+' ':'')+say,R.current.lang);
-      return;
+      const destination=NODES[p.d],origin=NODES[p.o];
+      if(destination&&origin){
+        await locateAndGuide(destination.ll[0],destination.ll[1],destination.n,{lat:origin.ll[0],lng:origin.ll[1]});
+        return;
+      }
     }
-    const cleanDest=String(q||'').trim().replace(/^(ll[eé]vame|c[oó]mo llego|quiero ir|ir|ruta|take me|how do i get|i want to go|go|route|leve[- ]?me|como chego|rota)\s+(a|al|hacia|to|para|at[eé])\s+/i,'').trim()||String(q||'').trim();
+    const cleanDest=String(q||'').trim().replace(/^(?:ll[eé]vame|c[oó]mo llego|quiero ir|ir|ruta|take me|how do i get|i want to go|go|route|leve[- ]?me|como chego|rota|busca(?:r)?|encuentra|find(?: me)?|search(?: for)?|d[oó]nde (?:est[aá]|queda)|where (?:is|can i find)|onde (?:fica|est[aá])|procurar|pesquisa)\s+(?:(?:a la|al|a|la|el|las|los|hacia|to the|to|the|para|ate)\s+)?/i,'').trim()||String(q||'').trim();
     const toks=normSearch(cleanDest).split(/\s+/).filter(Boolean);
     const matchedRoute=toks.length?(consolidatedRoutes||[]).find(cr=>{
       const hay=normSearch(`${cr.route_code} ${cr.ref||''} ${cr.name} ${cr.parroquia||''} ${(cr.paradas_texto||[]).join(' ')}`);
       return toks.every(tok=>hay.includes(tok));
     }):null;
+    if(matchedRoute){
+      await openConsolidatedRoute(matchedRoute.route_code);
+      return;
+    }
     try{
       const geoItems=cleanDest?await fetchGeocode(cleanDest,5):[];
       const place=Array.isArray(geoItems)?geoItems.find(it=>Number.isFinite(Number(it.lat))&&Number.isFinite(Number(it.lng))):null;
@@ -2839,10 +2841,6 @@ export default function SistemaApp({authUser=null,onUnifiedLogout}={}){
         return;
       }
     }catch{}
-    if(matchedRoute){
-      await openConsolidatedRoute(matchedRoute.route_code);
-      return;
-    }
     setTab('rutas');
     setVoiceResult({q,err:'No encontré ese destino en Caracas. Prueba buscar en el mapa o escribe un sector.'});
     toast(`No encontré "${cleanDest}". Usa el buscador o toca el mapa para guiarte.`,'bad');
