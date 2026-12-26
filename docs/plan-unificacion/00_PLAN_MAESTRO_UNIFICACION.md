@@ -1,6 +1,8 @@
 # Plan Maestro de Unificación — RoutApp (Parada Inteligente + Movi-Caracas)
 
-> **Propósito:** Documento maestro autocontenido para iniciar un nuevo chat o ejecutar directamente con **OpenCode** sin perder contexto.
+> **Propósito:** Registro histórico de la secuencia original de unificación.
+>
+> **Vigencia:** Este plan de cinco fases es el registro histórico de la unificación. Para el trabajo de producto final, los criterios activos están en [`rework-producto-final/00_PLAN_PRODUCTO_FINAL.md`](./rework-producto-final/00_PLAN_PRODUCTO_FINAL.md) y su estado en [`rework-producto-final/STATUS_REWORK.md`](./rework-producto-final/STATUS_REWORK.md). Si hay diferencias, prevalecen los criterios activos y las instrucciones actuales de `AGENTS.md` y `.github/instructions/`.
 
 ---
 

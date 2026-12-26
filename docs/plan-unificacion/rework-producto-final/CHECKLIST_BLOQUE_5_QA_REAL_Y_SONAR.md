@@ -16,3 +16,13 @@
   - [x] `npm run verify`: `25/25 pruebas aprobadas`, `exit code 0`.
   - [x] Corregidos en archivos activos: `javascript:S2245` en `QrHidValidator.jsx` (5 reemplazos con `nextScanId` basado en `crypto.randomUUID()`) y `typescript:S9383` en `MapCaracas.tsx` (`.catch(() => {})` en promesas); `sonar analyze --depth STANDARD`: `0` secretos detectados (`Vortex` local `[SKIPPED]` por conexión; la actualización del Quality Gate en SonarCloud requiere `git push` tras aprobación del usuario).
   - [x] Revisado `git status --short` sin archivos temporales ni secretos expuestos (sin `commit`/`push` automático).
+
+## Gates añadidos — actualización de objetivos 2026-12-26
+
+- [x] Build y `verify` locales aprobados después de los cambios de Laura y del mapa/contraste.
+- [x] Navegador: tiles CARTO con carga correcta en tema claro y oscuro; métricas de contraste de texto revisadas.
+- [ ] Navegador en Chrome Android/tablet: Laura por voz, permisos, idioma/chips, búsqueda, ruta seleccionada, botón de unidad, paradas y alternativas.
+- [ ] Prueba controlada del fallback de mapas, atribuciones y ocultación de mosaicos fallidos.
+- [ ] SonarCloud: Quality Gate `OK` de la rama objetivo (el estado de `main` no acredita otra rama).
+- [ ] Railway: confirmar ambos servicios en `SUCCESS`; los endpoints públicos que respondan 404 no cuentan como verificación de despliegue.
+- [ ] Cerrar solo con evidencia de navegador y gates externos actuales; si no hay acceso o aprobación para publicar, dejar esos puntos pendientes. No hacer commit, push ni deploy sin aprobación explícita.

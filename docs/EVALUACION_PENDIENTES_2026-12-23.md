@@ -14,15 +14,24 @@ Estado observado al iniciar:
 
 La información disponible en una sesión anterior confirma el nombre de esa rama, la ruta del informe y la referencia al commit, pero no contiene los objetos Git en esta copia. Por ello, este documento no afirma haber recuperado el informe previo ni el commit.
 
+### Revalidación parcial — 2026-12-26, rama `trabajo-desde-tablet`
+
+- Consulta de destino de Laura probada en navegador: “Where is Chacao?” cerró el asistente y consultó `/api/routes/nearest` con origen y destino (200).
+- Se probaron `openTab` (Wallet), `openPay`, `openContratiempos`, `openTerminales` y `openTour`; cada acción abrió la vista correspondiente sin dejar el asistente encima. El CSS unificado de Laura se cargó en `/sistema`.
+- Los chips de horario y GPS respondieron de forma determinista; al cambiar a inglés, el chip de GPS respondió en inglés.
+- `npm run build:app`, `npm --prefix apps/routapp run build` y `npm run verify` pasaron; verify: 25/25.
+- SonarCloud `main`: Quality Gate `OK`; la rama `trabajo-desde-tablet` no tiene componente analizado. Los endpoints públicos de Railway son 404, por lo que el estado de los servicios no se pudo confirmar. La revalidación no cierra QA de Parada, voz audible ni release.
+
 ## Resumen ejecutivo
 
-El proyecto tiene una base integrada amplia, pero la finalización todavía depende de cinco áreas:
+El proyecto tiene una base integrada amplia, pero la finalización todavía depende de estas áreas:
 
 1. Verificación real de QA en navegador, despliegue y servicios externos.
 2. Persistencia definitiva de perfiles y datos de usuario.
 3. Cierre completo de i18n en `/sistema`.
 4. Paridad final de voz/TTS y navegación por voz.
 5. Limpieza de textos, terminología y estados de simulación que todavía presentan diferencias.
+6. Validación del proveedor cartográfico, fallback y contraste en dispositivos objetivo.
 
 ## Estado contrastado contra la auditoría `BUG-01`..`BUG-33`
 
@@ -31,32 +40,37 @@ El proyecto tiene una base integrada amplia, pero la finalización todavía depe
 | Implementado | Laura — navegación por comandos en `/sistema` | `VoiceSheet` ya maneja `openPay`, `openContratiempos`, `openTerminales` y `openTour` sin exigir `data`, y cierra el modal antes de actuar en `SistemaApp.jsx`. |
 | Implementado | GPS inicial en `/sistema` | `locateUserGps()` actualiza `here` con `nearestNodeKey(...)`, por lo que ya deja de depender permanentemente de Plaza Venezuela. |
 | Implementado | Perfil local | `saveLocalProfile()` persiste teléfono, sexo, edad, perfil, verificación, NFC y bloqueo en `localStorage`; además se cargan perfiles con `loadLocalProfile()`. |
-| Parcial | Consulta por voz en `/sistema` | `query` usa `voiceQuery(data)`. `voiceQuery()` todavía tiene una ruta local basada en `parseTrip`/`raptor`; no se observó la integración completa con `locateAndGuide` o las rutas consolidadas. |
-| Parcial | Voz femenina consistente | Laura comparte `speakLauraText()` y `resolveSpeechLang()`, pero `SistemaApp.jsx` conserva `speak(text, lang)` mediante la implementación local. Falta confirmar que todos los avisos usan TTS Laura y no `speechSynthesis` directo. |
+| Implementado en `trabajo-desde-tablet` | Consulta por voz en `/sistema` | `detectMobileCommand()` enruta búsquedas de ubicación a `voiceQuery()`; nodos conocidos pasan por `locateAndGuide()`/`/api/routes/nearest` y rutas consolidadas por `openConsolidatedRoute()`. Validado en navegador con `/api/routes/nearest` (200). |
+| Parcial | Voz femenina consistente | `SistemaApp.jsx` envuelve los avisos con `speakLauraText()` y el fallback compartido selecciona voz por idioma. El endpoint TTS local respondió 503 en la prueba; falta confirmar reproducción audible con TTS disponible. |
 | Parcial | Idioma real en `/sistema` | El estado `lang` y `setLang` están conectados a `movi_lang`, documentos y varias traducciones mediante `tSys()`. Todavía existen texto visible y funciones con cadenas españolas directas. |
 | Parcial | Persistencia de perfil en backend | El guardado local existe, pero no se observó una escritura completa en `/api/auth/me` o una sincronización autenticada equivalente al actualizar `ProfileTab`. |
 | Parcial | Terminología `"Eventos"` | Todavía aparecen usos en analítica/admin y dentro de módulos heredados. La interfaz de movilidad ya usa `Contratiempos`, pero hace falta la limpieza integral. |
-| Pendiente de confirmación | QA visual `/parada` y `/sistema` | Hay scripts de verificación, pero faltan evidencias reales de Playwright: consola limpia, 4xx/5xx y renderizado de anuncios en navegador. |
-| Pendiente de confirmación | Deploy Railway | El código y los documentos indican despliegue como objetivo, pero no se confirmó `SUCCESS` ni salud HTTP en esta evaluación. |
-| Pendiente de confirmación | SonarCloud Quality Gate | No se confirmó un Quality Gate `OK` de la rama actual. |
+| Parcial | QA visual `/parada` y `/sistema` | `/sistema`: Laura, chips y acciones probados en Playwright; se observaron errores preexistentes de botones anidados y 503 de TTS local. Falta QA de `/parada` y consola limpia. |
+| Implementado localmente, QA de fallback pendiente | Mosaicos y contraste de Movilidad | Se retiró el uso del endpoint estándar de OSM que devolvía `x-blocked: Access denied`; el mapa usa CARTO Voyager/Dark Matter con atribución y fallback HOT, ocultando mosaicos fallidos. En navegador cargaron tiles HTTP 200 en ambos temas y se revisó contraste AA de las tarjetas; falta forzar el fallback y verificar la vista móvil/tablet. |
+| Pendiente de confirmación | Deploy Railway | Los endpoints públicos son 404; no se confirmó `SUCCESS` de `rutapp-web` ni `rutapp-gateway`. |
+| Parcial | SonarCloud Quality Gate | `main` reporta `OK`; SonarCloud indica que `trabajo-desde-tablet` no tiene componente analizado. |
 
 ## Pendientes por prioridad
 
 ### P0 — Experiencia y datos críticos
 
 1. **Cerrar la consulta por voz real en `/sistema`**
-   - Conectar `query` con `locateAndGuide`, búsqueda consolidada o el mismo flujo usado por `GlobalSearchBar`.
-   - Confirmar que cierre el modal, cambia a `tab='rutas'` y muestra el recorrido completo.
-   - Evitar depender solo del grafo estático local cuando existen rutas consolidadas disponibles.
+   - Revalidado en `trabajo-desde-tablet`: conecta destinos reconocidos a `locateAndGuide`/rutas consolidadas; la consulta de Chacao cerró el modal y recibió 200 de rutas cercanas.
+   - La cobertura automatizada de rutas, build y verify pasa; falta confirmar el comportamiento desplegado en Railway.
 
 2. **Unificar todas las respuestas y acciones de Laura**
-   - Mantener las acciones sin `data` correctamente desconectadas de un requisito innecesario.
-   - Verificar `openTab`, `query`, `openPay`, `openContratiempos`, `openTerminales` y `openTour` en móvil y escritorio.
-   - Confirmar que el CSS compartido de Laura cubra `/parada` y `/sistema`.
+   - Acciones sin `data` y `openTab` verificadas en escritorio; móvil aún no verificado.
+   - CSS compartido cargado y estilos calculados presentes en `/sistema`; queda comprobar paridad visual en `/parada`.
 
 3. **Confirmar la voz activa**
-   - Sustituir o envolver todas las llamadas directas a `speechSynthesis` por el cliente compartido de Laura.
-   - Verificar que se conserve voz femenina, idioma `es/en/pt/zh/ru/fa/tr` y cancelación al cambiar de idioma.
+   - `SistemaApp.jsx` ya usa `speakLauraText()`; no se encontraron llamadas directas a `speechSynthesis` en el módulo.
+   - Falta confirmar reproducción audible y cancelación con TTS disponible; el endpoint local respondió 503 durante la prueba.
+
+### P0 — Mapa legible y proveedor de mosaicos
+
+- **Corregido localmente:** las solicitudes al proveedor estándar de OSM se presentaban como mosaicos `403 Access blocked` y la prueba directa mostró `x-blocked: Access denied`; el mapa ahora usa CARTO para temas claro/oscuro, mantiene atribución y dispone de fallback HOT. Los mosaicos que fallan se ocultan para evitar que una imagen de error parezca cartografía.
+- **Verificado en navegador:** mosaicos CARTO cargados en ambos temas; ruta seleccionada, métricas y paradas se mantuvieron visibles. Los colores de texto revisados alcanzan el objetivo AA.
+- **Pendiente:** confirmar condiciones de uso/capacidad de los proveedores para el uso previsto en producción, inducir un fallo de proveedor de forma controlada para comprobar fallback y atribución, y probar el flujo en Chrome Android/tablet. No eludir bloqueos ni límites de proveedores.
 
 ### P1 — Idioma y perfil
 

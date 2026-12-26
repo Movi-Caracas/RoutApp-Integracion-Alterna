@@ -386,15 +386,15 @@ export default function TripPlannerPanel({
           {!nearestState?.loading && activeNearest && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {/* Encabezado de la ruta seleccionada */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--card-bg, #fff)', border: '1px solid var(--border, #e5e7eb)', borderRadius: '8px', padding: '10px 12px' }}>
+              <div className="trip-route-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderRadius: '8px', padding: '10px 12px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span className="chip" style={{ background: activeNearest.color || 'var(--brand, #4f46e5)', color: '#fff', padding: '4px 8px', borderRadius: '6px', fontSize: '13px', fontWeight: 700 }}>
                     {activeNearest.ref || activeNearest.route_code}
                   </span>
                   <div>
-                    <div style={{ fontSize: '14px', fontWeight: 600 }}>{activeNearest.name}</div>
+                    <div className="trip-route-name" style={{ fontSize: '14px', fontWeight: 700 }}>{activeNearest.name}</div>
                     {activeNearest.operadora && (
-                      <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>{activeNearest.operadora}</div>
+                      <div className="trip-route-operator" style={{ fontSize: '11px', fontWeight: 600 }}>{activeNearest.operadora}</div>
                     )}
                   </div>
                 </div>
@@ -402,33 +402,33 @@ export default function TripPlannerPanel({
               </div>
 
               {/* Resumen en 3 bloques */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
+              <div className="trip-route-metrics" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
                 {/* 1. Caminata abordaje */}
-                <div style={{ background: 'var(--card2)', padding: '8px', borderRadius: '6px', display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'center', textAlign: 'center' }}>
-                  <Footprints size={14} className="text-secondary" />
-                  <span style={{ fontSize: '10px', color: 'var(--muted)', textTransform: 'uppercase', fontWeight: 600 }}>Abordaje</span>
-                  <span style={{ fontSize: '12px', fontWeight: 600 }}>{fmtWalk(activeNearest.boarding?.walk_leg?.distance_m ?? activeNearest.boarding?.stop?.distance_m ?? 0)}</span>
-                  <span style={{ fontSize: '10px', color: 'var(--muted)' }}>~{activeNearest.boarding?.walk_leg?.duration_min ?? 1} min</span>
+                <div className="trip-route-metric" style={{ padding: '8px', borderRadius: '6px', display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'center', textAlign: 'center' }}>
+                  <Footprints size={14} />
+                  <span className="trip-route-metric-label" style={{ fontSize: '10px', textTransform: 'uppercase', fontWeight: 700 }}>Abordaje</span>
+                  <span className="trip-route-metric-value" style={{ fontSize: '12px', fontWeight: 700 }}>{fmtWalk(activeNearest.boarding?.walk_leg?.distance_m ?? activeNearest.boarding?.stop?.distance_m ?? 0)}</span>
+                  <span className="trip-route-metric-meta" style={{ fontSize: '10px' }}>~{activeNearest.boarding?.walk_leg?.duration_min ?? 1} min</span>
                 </div>
 
                 {/* 2. Tramo en ruta */}
-                <div style={{ background: 'var(--bg-muted, #f9fafb)', padding: '8px', borderRadius: '6px', display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'center', textAlign: 'center' }}>
-                  <Bus size={14} className="text-secondary" />
-                  <span style={{ fontSize: '10px', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 600 }}>En ruta</span>
-                  <span style={{ fontSize: '12px', fontWeight: 600 }}>
+                <div className="trip-route-metric" style={{ padding: '8px', borderRadius: '6px', display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'center', textAlign: 'center' }}>
+                  <Bus size={14} />
+                  <span className="trip-route-metric-label" style={{ fontSize: '10px', textTransform: 'uppercase', fontWeight: 700 }}>En ruta</span>
+                  <span className="trip-route-metric-value" style={{ fontSize: '12px', fontWeight: 700 }}>
                     {activeNearest.segment?.distance_m ? `${(activeNearest.segment.distance_m / 1000).toFixed(1).replace('.', ',')} km` : '—'}
                   </span>
-                  <span style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>
+                  <span className="trip-route-metric-meta" style={{ fontSize: '10px' }}>
                     ~{activeNearest.segment?.duration_min || 10} min ({activeNearest.segment?.stops?.length || 0} paradas)
                   </span>
                 </div>
 
                 {/* 3. Caminata destino */}
-                <div style={{ background: 'var(--bg-muted, #f9fafb)', padding: '8px', borderRadius: '6px', display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'center', textAlign: 'center' }}>
-                  <MapPin size={14} className="text-secondary" />
-                  <span style={{ fontSize: '10px', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 600 }}>Destino</span>
-                  <span style={{ fontSize: '12px', fontWeight: 600 }}>{fmtWalk(activeNearest.walk_leg?.distance_m || 0)}</span>
-                  <span style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>~{activeNearest.walk_leg?.duration_min || 2} min</span>
+                <div className="trip-route-metric" style={{ padding: '8px', borderRadius: '6px', display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'center', textAlign: 'center' }}>
+                  <MapPin size={14} />
+                  <span className="trip-route-metric-label" style={{ fontSize: '10px', textTransform: 'uppercase', fontWeight: 700 }}>Destino</span>
+                  <span className="trip-route-metric-value" style={{ fontSize: '12px', fontWeight: 700 }}>{fmtWalk(activeNearest.walk_leg?.distance_m || 0)}</span>
+                  <span className="trip-route-metric-meta" style={{ fontSize: '10px' }}>~{activeNearest.walk_leg?.duration_min || 2} min</span>
                 </div>
               </div>
 
@@ -475,8 +475,8 @@ export default function TripPlannerPanel({
 
               {/* Paradas del tramo recorrido (activeNearest.segment?.stops) */}
               {activeNearest.segment?.stops && activeNearest.segment.stops.length > 0 && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', background: 'var(--bg-muted, #f9fafb)', padding: '10px 12px', borderRadius: '8px' }}>
-                  <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
+                <div className="trip-route-stops" style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '10px 12px', borderRadius: '8px' }}>
+                  <span className="trip-route-metric-label" style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase' }}>
                     Paradas del tramo ({activeNearest.segment.stops.length})
                   </span>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', position: 'relative', paddingLeft: '16px', borderLeft: '2px solid var(--brand, #4f46e5)', marginLeft: '6px', marginTop: '4px' }}>
@@ -487,7 +487,7 @@ export default function TripPlannerPanel({
                         <div key={idx} style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '2px' }}>
                           <div style={{ position: 'absolute', left: '-21px', top: '2px', width: '10px', height: '10px', borderRadius: '50%', background: isBoard ? '#10b981' : (isAlight ? '#ef4444' : 'var(--brand, #4f46e5)'), border: '2px solid #fff' }} />
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <span style={{ fontSize: '12px', fontWeight: 600 }}>{st.nombre || st.name || 'Parada'}</span>
+                            <span className="trip-route-stop-name" style={{ fontSize: '12px', fontWeight: 700 }}>{st.nombre || st.name || 'Parada'}</span>
                             {isBoard && <span className="chip" style={{ background: '#dcfce7', color: '#15803d', fontSize: '9px', padding: '1px 4px', borderRadius: '3px', fontWeight: 700 }}>[SUBES]</span>}
                             {isAlight && <span className="chip" style={{ background: '#fee2e2', color: '#dc2626', fontSize: '9px', padding: '1px 4px', borderRadius: '3px', fontWeight: 700 }}>[BAJAS]</span>}
                           </div>
@@ -512,7 +512,7 @@ export default function TripPlannerPanel({
                         return (
                           <button
                             key={idx}
-                            className="btn-ghost"
+                            className="btn-ghost trip-alt-route"
                             style={{ border: '1px solid var(--line)', padding: '6px 10px', borderRadius: '6px', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
                             onClick={() => onSelectNearestMatch?.(origIdx)}
                           >
